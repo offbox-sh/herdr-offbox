@@ -1,0 +1,89 @@
+# Offbox for Herdr: a cloud machine for every worktree, while your agent
+# stays local. All of it is in the offbox command; this file only says when
+# Herdr runs it.
+#
+# `offbox herdr setup` installs it, with its key and its row in the sidebar.
+id = "offbox"
+name = "Offbox"
+version = "0.1.1"
+min_herdr_version = "0.9.0"
+description = "A cloud machine for every worktree: its dev server starts by itself, localhost follows the worktree you look at, and your agent stays local."
+platforms = ["linux", "macos", "windows"]
+
+# Fails the install, saying why, when offbox is missing or too old.
+[[build]]
+command = ["offbox", "herdr", "settings"]
+
+[[startup]]
+command = ["offbox", "herdr", "hook"]
+
+[[events]]
+on = "worktree.created"
+command = ["offbox", "herdr", "hook"]
+
+[[events]]
+on = "worktree.opened"
+command = ["offbox", "herdr", "hook"]
+
+[[events]]
+on = "worktree.removed"
+command = ["offbox", "herdr", "hook"]
+
+[[events]]
+on = "pane.focused"
+command = ["offbox", "herdr", "hook"]
+
+[[events]]
+on = "pane.agent_status_changed"
+command = ["offbox", "herdr", "hook"]
+
+[[actions]]
+id = "menu"
+title = "Offbox: this worktree's machine"
+description = "Open its app, logs, a shell or a share link; start it or put it to sleep."
+contexts = ["global", "workspace", "pane"]
+command = ["offbox", "herdr", "action", "menu"]
+
+[[actions]]
+id = "start"
+title = "Offbox: start this worktree's dev server"
+contexts = ["workspace", "pane"]
+command = ["offbox", "herdr", "action", "start"]
+
+[[actions]]
+id = "open"
+title = "Offbox: open this worktree's app"
+contexts = ["workspace", "pane"]
+command = ["offbox", "herdr", "action", "open"]
+
+[[actions]]
+id = "logs"
+title = "Offbox: follow this worktree's dev server"
+contexts = ["workspace", "pane"]
+command = ["offbox", "herdr", "action", "logs"]
+
+[[actions]]
+id = "shell"
+title = "Offbox: a shell on this worktree's machine"
+contexts = ["workspace", "pane"]
+command = ["offbox", "herdr", "action", "shell"]
+
+[[panes]]
+id = "menu"
+title = "Offbox"
+placement = "popup"
+width = 64
+height = 20
+command = ["offbox", "herdr", "pane", "menu"]
+
+[[panes]]
+id = "logs"
+title = "Offbox logs"
+placement = "split"
+command = ["offbox", "herdr", "pane", "logs"]
+
+[[panes]]
+id = "shell"
+title = "Offbox shell"
+placement = "split"
+command = ["offbox", "herdr", "pane", "shell"]

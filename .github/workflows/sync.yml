@@ -1,0 +1,54 @@
+# Keeps the plugin equal to what the latest offbox release writes.
+name: sync
+
+on:
+  schedule:
+    - cron: "47 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      # GitHub turns schedules off after 60 days without a commit, and this
+      # repository can go longer than that. Enabling it again resets the count.
+      - name: Keep the schedule on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/sync.yml/enable"
+
+      - name: Write the plugin with the latest offbox
+        env:
+          OFFBOX_INSTALL_DIR: ${{ runner.temp }}/offbox
+        run: |
+          set -eu
+          mkdir -p "$OFFBOX_INSTALL_DIR"
+          curl -fsSL https://app.offbox.sh/install.sh | sh
+          offbox="$OFFBOX_INSTALL_DIR/offbox"
+          files="$RUNNER_TEMP/files"
+          "$offbox" herdr files "$files"
+          # An offbox without this command prints its help and succeeds.
+          test -s "$files/herdr-plugin.toml"
+          test -s "$files/desktop/offbox/main.js"
+          rm -rf desktop herdr-plugin.toml
+          cp -R "$files/." .
+          git add -A desktop herdr-plugin.toml
+          if git diff --cached --quiet; then
+            echo "The plugin is current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Plugin from $("$offbox" --version)"
+          git push
