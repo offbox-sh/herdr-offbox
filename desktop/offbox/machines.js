@@ -5,7 +5,7 @@ import { folderOf, places } from "./model.js";
 
 const ASK_TIMEOUT_MS = 30000;
 
-export const known = { status: {}, settings: null, problem: null };
+export const known = { status: {}, machines: [], settings: null, problem: null };
 // The folder localhost was last pointed at; null points it again. The button
 // watches it, and a start from either copy resets it.
 export const follow = { dir: null };
@@ -29,10 +29,9 @@ export async function offbox(args, options) {
   return r.stdout;
 }
 
-/** Asks offbox about every worktree here and redraws what changed. */
+/** Asks offbox about the machines and the worktrees here, and redraws what changed. */
 export async function refresh() {
   const dirs = [...new Set([here(), ...around().map((p) => p.dir)].filter(Boolean))];
-  if (dirs.length === 0) return;
   if (Date.now() < asking) {
     again = true;
     return;
@@ -43,6 +42,7 @@ export async function refresh() {
     const answer = JSON.parse(await offbox(["herdr", "status", ...dirs], { timeout: ASK_TIMEOUT_MS }));
     known.problem = answer.logged_in ? null : "signed out";
     known.settings = answer.settings;
+    known.machines = answer.machines ?? [];
     known.status = Object.fromEntries(answer.spaces.map((s) => [s.dir, s]));
   } catch (e) {
     known.problem = String(e?.message ?? e);

@@ -22,7 +22,11 @@ export function places(spaces, panes) {
   for (const s of spaces) {
     if (s.machine) continue;
     const tabs = new Set((s.tabs ?? []).map((t) => t.id));
-    for (const p of panes) if (p.cwd && tabs.has(p.tab)) out.push({ dir: p.cwd, space: s.id, terminal: p.terminal, branch: p.branch });
+    for (const p of panes) {
+      if (!p.cwd || !tabs.has(p.tab)) continue;
+      const agent = p.status ? { name: p.program?.name ?? p.app ?? "Agent", status: p.status, title: p.name || p.title || "" } : null;
+      out.push({ dir: p.cwd, space: s.id, terminal: p.terminal, branch: p.branch, ...(agent && { agent }) });
+    }
     if (s.folder) out.push({ dir: s.folder, space: s.id, terminal: null, branch: null });
   }
   return out;
@@ -30,17 +34,42 @@ export function places(spaces, panes) {
 
 export const baseName = (path) => path.split(/[\\/]/).filter(Boolean).pop() ?? path;
 
-/** The worktrees with a machine other than the one shown, each once. */
-export function others(list, status, shown) {
-  const seen = new Set([status[shown]?.root]);
-  const out = [];
-  for (const place of list) {
-    const s = status[place.dir];
-    if (!s?.root || !s.state || seen.has(s.root)) continue;
-    seen.add(s.root);
-    out.push({ ...place, name: baseName(s.root), state: s.state, note: s.state === "ready" && s.port ? `:${s.port}` : s.state });
+const NOTES = { ready: "app running", on: "idle" };
+const RESTING = ["asleep", "stopped"];
+const AGENT = { blocked: "needs you", done: "finished" };
+
+/**
+ * All the person's machines by worktree, each with the agents that work in it.
+ * `shown` are those with an agent or a machine in use; `rest` only sleep.
+ */
+export function fleet(machines, list, status) {
+  const groups = new Map();
+  const group = (key, title, project) => {
+    if (!groups.has(key)) groups.set(key, { key, title, project, machines: [], agents: [], place: null });
+    return groups.get(key);
+  };
+  for (const m of machines) {
+    const note = m.state === "failed" ? "failed" : m.detail || NOTES[m.state] || m.state;
+    group(m.root || m.name, m.worktree || m.name, m.project).machines.push({ ...m, label: m.role || "dev server", note });
   }
-  return out;
+  for (const p of list) {
+    const root = status[p.dir]?.root;
+    if (!root || (!p.agent && !groups.has(root))) continue;
+    const g = group(root, baseName(root), "");
+    if (!g.place?.terminal || (p.agent && g.agents.length === 0)) g.place = p;
+    if (p.agent) g.agents.push({ ...p.agent, terminal: p.terminal, note: AGENT[p.agent.status] ?? p.agent.status });
+  }
+  const all = [...groups.values()];
+  const used = (g) => g.agents.length > 0 || g.machines.some((m) => !RESTING.includes(m.state));
+  const many = (word, test) => {
+    const n = machines.filter(test).length;
+    return n ? [`${n} ${word}`] : [];
+  };
+  const count = [
+    `${machines.filter((m) => m.state !== "failed" && !RESTING.includes(m.state)).length} on`,
+    ...many("failed", (m) => m.state === "failed"), ...many("asleep", (m) => m.state === "asleep"), ...many("stopped", (m) => m.state === "stopped"),
+  ].join(", ");
+  return { shown: all.filter(used), rest: all.filter((g) => !used(g)), count };
 }
 
 const soFar = (s) => (s.minutes ? `${s.minutes} min so far. ` : "");

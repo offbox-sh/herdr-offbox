@@ -8,7 +8,7 @@
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { appHome, checking, layout, machines, nextCommand, notify, openOverlay, props, readTextFile, run, setShared, settings, shared, spaces, theme, window, writeTextFile } from "herdr";
-import { PANEL, arrange, baseName, find, isDocked, isNew, others, summary } from "./model.js";
+import { PANEL, arrange, baseName, find, fleet, isDocked, isNew, summary } from "./model.js";
 import { around, follow, here, known, look, offbox, refresh } from "./machines.js";
 
 const REFRESH_MS = 15000;
@@ -174,7 +174,7 @@ export default class Offbox extends View {
           .accessibility_label("Close").on_click(() => run("layout.hide", { id: PANEL })).child("✕"))))
       .child(div().id("offbox-scroll").flex_1().min_h(0).overflow_y_scrollbar()
         .child(this.machine(dir, place?.branch, t, size))
-        .child(this.worktrees(dir, t, size)))
+        .child(this.machines(t, size)))
       .when(Boolean(known.settings), (el) => el.child(this.autoStart(t, size)));
   }
 
@@ -204,16 +204,40 @@ export default class Offbox extends View {
           .when(s.state === "ready" || s.state === "on", (x) => x.child(this.small("sleep", "Sleep", t, (_e, cx) => this.act("sleep", cx, dir))))));
   }
 
-  worktrees(dir, t, size) {
-    const list = others(around(), known.status, dir);
-    if (list.length === 0) return div();
-    return v_flex().px(6).py(10)
-      .child(div().px(8).pb(4).text_size(size - 1.5).text_color(t.muted).child("Other worktrees"))
-      .children(list.map((w, i) => h_flex().id(`offbox-other-${i}`).h(30).px(8).gap(9).items_center().rounded(6).hover((el) => el.bg(t.hover))
-        .on_click(() => (w.terminal ? run("pane.focus", { terminal: w.terminal }) : run("space.select", { id: w.space })))
-        .child(dot(colorOf(w.state, t)))
-        .child(div().flex_1().min_w(0).truncate().child(w.name))
-        .child(div().flex_none().text_size(size - 1).text_color(t.muted).child(w.note))));
+  machines(t, size) {
+    if (known.problem) return div();
+    const { shown, rest, count } = fleet(known.machines, around(), known.status);
+    if (shown.length + rest.length === 0) return div();
+    const hidden = rest.reduce((n, g) => n + g.machines.length, 0);
+    return v_flex().px(6).py(10).gap(6)
+      .child(h_flex().px(8).text_size(size - 1).text_color(t.muted)
+        .child(div().flex_1().child("Your machines")).child(count))
+      .children(shown.map((g) => this.group(g, t, size)))
+      .when(hidden > 0, (el) => el.child(h_flex().id("offbox-rest").h(30).px(8).items_center().rounded(6).text_size(size - 1).text_color(t.muted)
+        .hover((x) => x.bg(t.hover)).on_click((_e, cx) => { this.unfolded = !this.unfolded; cx.notify(); })
+        .child(this.unfolded ? "Hide those at rest" : `Show ${hidden} more at rest`)))
+      .when(Boolean(this.unfolded), (el) => el.children(rest.map((g) => this.group(g, t, size))));
+  }
+
+  // group is a worktree: the agents in it, then the machines they use.
+  group(g, t, size) {
+    const line = () => h_flex().h(22).gap(8).items_center().text_size(size - 1);
+    const agentColor = { working: t.working, blocked: t.blocked, done: t.done };
+    const go = (terminal) => (terminal ? run("pane.focus", { terminal }) : run("space.select", { id: g.place.space }));
+    return v_flex().id(`offbox-group-${g.key}`).px(8).py(6).rounded(6)
+      .when(Boolean(g.place), (el) => el.hover((x) => x.bg(t.hover)).on_click(() => go(g.place.terminal)))
+      .child(h_flex().h(22).gap(8).items_center()
+        .child(div().flex_1().min_w(0).truncate().font_semibold().child(g.title))
+        .child(div().flex_none().text_size(size - 1).text_color(t.muted).child(g.project)))
+      .children(g.agents.map((a, i) => line().id(`offbox-agent-${g.key}-${i}`)
+        .on_click((_e, cx) => { cx.stop_propagation(); go(a.terminal); })
+        .child(div().flex_1().min_w(0).truncate().child(a.title ? `${a.name}: ${a.title}` : a.name))
+        .child(div().flex_none().text_color(agentColor[a.status] ?? t.muted).child(a.note))))
+      .children(g.machines.map((m) => line().id(`offbox-machine-${m.name}`).tooltip(m.name).text_color(t.muted)
+        .child(dot(m.state === "on" ? t.ansi2 : colorOf(m.state, t)))
+        .child(div().flex_1().min_w(0).truncate().child(m.label))
+        .child(div().flex_none().child(m.note))))
+      .when(g.machines.length === 0, (el) => el.child(line().text_color(t.muted).child("No machine")));
   }
 
   autoStart(t, size) {

@@ -5,7 +5,7 @@
 # `offbox herdr setup` installs it, with its key and its row in the sidebar.
 id = "offbox"
 name = "Offbox"
-version = "0.1.3"
+version = "0.1.4"
 min_herdr_version = "0.9.0"
 description = "A cloud machine for every worktree: its dev server starts by itself, localhost follows the worktree you look at, and your agent stays local."
 platforms = ["linux", "macos", "windows"]
