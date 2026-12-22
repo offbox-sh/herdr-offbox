@@ -3,9 +3,10 @@
   "size": 32,
   "title": "Offbox",
   "palette": [
-    { "title": "Offbox: open this space's app", "command": "offbox.open", "group": "Offbox", "words": "browser localhost preview" },
+    { "title": "Offbox: show or hide the panel", "command": "offbox.panel", "group": "Offbox", "words": "machine worktree" },
+    { "title": "Offbox: open this worktree's app", "command": "offbox.open", "group": "Offbox", "words": "browser localhost preview" },
     { "title": "Offbox: follow the dev server's logs", "command": "offbox.logs", "group": "Offbox", "words": "output" },
     { "title": "Offbox: shell on the machine", "command": "offbox.shell", "group": "Offbox", "words": "ssh terminal" },
-    { "title": "Offbox: start the dev server", "command": "offbox.start", "group": "Offbox", "words": "run machine" }
+    { "title": "Offbox: start the dev server", "command": "offbox.start", "group": "Offbox", "words": "run machine wake" }
   ]
 }
