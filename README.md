@@ -21,7 +21,7 @@ offbox herdr setup
 
 ### Desktop app
 
-`offbox herdr setup` also adds an **Offbox** button beside the tabs. It opens a panel with the machine of the terminal you are in: open the app, logs, a shell, start, sleep, and your other worktrees. The key and the sidebar row above are for Herdr in the terminal. The files are in [`desktop/offbox`](desktop/offbox).
+`offbox herdr setup` also adds an **Offbox** button beside the tabs. It opens a panel with the machine of the terminal you are in: open the app, logs, a shell, start and sleep. Below it are all your machines, by worktree, with the agents that work there. The key and the sidebar row above are for Herdr in the terminal. The files are in [`desktop/offbox`](desktop/offbox).
 
 Worktrees start by themselves only in repositories that have an `offbox.yaml`. [Set one up](https://offbox.sh/docs/setup).
 
