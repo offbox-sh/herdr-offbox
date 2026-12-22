@@ -1,0 +1,51 @@
+# Offbox for Herdr
+
+A cloud machine for every [Herdr](https://herdr.dev) worktree, with [Offbox](https://offbox.sh). Your coding agent stays local.
+
+- **A new worktree starts by itself.** Its machine and dev server start in the background.
+- **localhost follows you.** Go to another worktree and `http://localhost:3000` is that worktree's app.
+- **The sidebar shows each machine:** `● :3000`, `● ready`, `… starting`, `☾ asleep`, `✗ failed`.
+- **A menu on `prefix+m`:** open the app, its logs, a shell, a share link, start, sleep.
+
+## Install
+
+You need [offbox](https://offbox.sh/docs/install) on macOS, Linux or Windows, and Herdr 0.9 or later.
+
+```sh
+offbox login
+herdr plugin install offbox-sh/herdr-offbox
+offbox herdr setup
+```
+
+`offbox herdr setup` adds the menu's key and the sidebar row to Herdr's `config.toml`, after showing you what it adds. With the Herdr desktop app, it also adds the bar in [`desktop/offbox`](desktop/offbox).
+
+Worktrees start by themselves only in repositories that have an `offbox.yaml`. [Set one up](https://offbox.sh/docs/setup).
+
+## Good to know
+
+- Machines use your Offbox plan. To start them yourself instead: `offbox herdr settings --auto-start=false`.
+- Removing a worktree keeps its machine, since it can hold work you did not push. `prefix+m`, then `c`, removes such machines after asking.
+- The plugin has no API key and stores nothing. It runs the `offbox` command, which uses your sign-in.
+
+All of it is explained in the [docs](https://offbox.sh/docs/herdr).
+
+## Update
+
+```sh
+offbox update
+herdr plugin update offbox
+```
+
+## Remove
+
+```sh
+herdr plugin uninstall offbox
+```
+
+Then delete the lines `offbox herdr setup` added to `config.toml` and, for the desktop app, `~/.config/herdr-app/mods/offbox`.
+
+## Where these files come from
+
+`herdr-plugin.toml` and `desktop/` are written by the latest `offbox` release. A workflow here checks daily, so changes made to them in this repository are overwritten. Found a problem? [Open an issue](https://github.com/offbox-sh/herdr-offbox/issues).
+
+[MIT](LICENSE)
