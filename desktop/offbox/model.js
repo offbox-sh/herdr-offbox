@@ -1,10 +1,5 @@
 // What the button and the panel show, apart from drawing it.
 
-/** Whether the space was made since `known` was taken. */
-export function isNew(known, space) {
-  return !known.has(space.id);
-}
-
 /**
  * The folder on this computer the person works in, or null: the focused
  * terminal's, else the one `last` holds for the space (a click in the panel

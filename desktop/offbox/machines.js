@@ -5,7 +5,7 @@ import { folderOf, places } from "./model.js";
 
 const ASK_TIMEOUT_MS = 30000;
 
-export const known = { status: {}, machines: [], settings: null, problem: null };
+export const known = { status: {}, machines: [], problem: null };
 // The folder localhost was last pointed at; null points it again. The button
 // watches it, and a start from either copy resets it.
 export const follow = { dir: null };
@@ -41,7 +41,6 @@ export async function refresh() {
   try {
     const answer = JSON.parse(await offbox(["herdr", "status", ...dirs], { timeout: ASK_TIMEOUT_MS }));
     known.problem = answer.logged_in ? null : "signed out";
-    known.settings = answer.settings;
     known.machines = answer.machines ?? [];
     known.status = Object.fromEntries(answer.spaces.map((s) => [s.dir, s]));
   } catch (e) {

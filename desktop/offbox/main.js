@@ -7,8 +7,8 @@
 // its own layouts; `offbox herdr setup` offers a copy of them.
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { appHome, checking, layout, machines, nextCommand, notify, openOverlay, props, readTextFile, run, setShared, settings, shared, spaces, theme, window, writeTextFile } from "herdr";
-import { PANEL, arrange, baseName, find, fleet, isDocked, isNew, summary } from "./model.js";
+import { appHome, checking, layout, machines, nextCommand, notify, openOverlay, props, readTextFile, run, setShared, settings, shared, theme, window, writeTextFile } from "herdr";
+import { PANEL, arrange, baseName, find, fleet, isDocked, summary } from "./model.js";
 import { around, follow, here, known, look, offbox, refresh } from "./machines.js";
 
 const REFRESH_MS = 15000;
@@ -24,7 +24,6 @@ const panelNode = () => find(layout(), (n) => n.id === PANEL);
 export default class Offbox extends View {
   init(_props, cx) {
     this.role = props()?.role;
-    this.seen = null; // space ids; null until the layout is there
     if (checking() || this.role === "panel") return;
     // The rest is for the one copy that is always there.
     cx.timer.every(REFRESH_MS, (cx) => this.refresh(cx));
@@ -38,16 +37,12 @@ export default class Offbox extends View {
     if (window()?.visible !== false) cx.spawn(() => refresh());
   }
 
-  // watch notices what the person did: a new space, another worktree.
+  // watch notices that the person went to another worktree.
   watch(cx) {
     const computer = machines().find((m) => m.name === null);
     if (computer && computer.layout !== "ready") return;
     if (!this.role && this.settle(cx)) return;
     look();
-    const list = spaces().filter((s) => !s.machine && s.folder);
-    const fresh = this.seen ? list.filter((s) => isNew(this.seen, s)) : [];
-    this.seen = new Set(list.map((s) => s.id));
-    for (const s of fresh) this.start(s.folder, true, cx);
     const dir = here();
     if (!dir || dir === follow.dir) return;
     follow.dir = dir;
@@ -85,10 +80,10 @@ export default class Offbox extends View {
     return true;
   }
 
-  start(dir, created, cx) {
+  start(dir, cx) {
     cx.spawn(async () => {
       try {
-        await offbox(["herdr", "start", dir, ...(created ? ["--created"] : [])], { timeout: START_TIMEOUT_MS });
+        await offbox(["herdr", "start", dir], { timeout: START_TIMEOUT_MS });
       } catch (e) {
         notify({ title: `Offbox could not start ${baseName(dir)}`, body: String(e?.message ?? e), level: "error" });
       }
@@ -103,7 +98,7 @@ export default class Offbox extends View {
     if (command === "panel") return this.toggle();
     const s = known.status[dir];
     if (!dir) return;
-    if (command === "start") this.start(dir, false, cx);
+    if (command === "start") this.start(dir, cx);
     else if (command === "open" && s?.url) this.quietly(["herdr", "open", dir], cx);
     else if (command === "sleep" && s?.machine) this.quietly(["sleep", s.machine], cx);
     else if (command === "logs" || command === "shell") {
@@ -174,8 +169,7 @@ export default class Offbox extends View {
           .accessibility_label("Close").on_click(() => run("layout.hide", { id: PANEL })).child("✕"))))
       .child(div().id("offbox-scroll").flex_1().min_h(0).overflow_y_scrollbar()
         .child(this.machine(dir, place?.branch, t, size))
-        .child(this.machines(t, size)))
-      .when(Boolean(known.settings), (el) => el.child(this.autoStart(t, size)));
+        .child(this.machines(t, size)));
   }
 
   machine(dir, branch, t, size) {
@@ -238,15 +232,6 @@ export default class Offbox extends View {
         .child(div().flex_1().min_w(0).truncate().child(m.label))
         .child(div().flex_none().child(m.note))))
       .when(g.machines.length === 0, (el) => el.child(line().text_color(t.muted).child("No machine")));
-  }
-
-  autoStart(t, size) {
-    const on = known.settings?.auto_start;
-    return h_flex().id("offbox-auto").h(40).px(14).flex_none().items_center().border_t(1).border_color(t.border).text_size(size - 0.5).text_color(t.muted)
-      .hover((el) => el.bg(t.hover)).tooltip("A machine that runs uses your plan")
-      .on_click((_e, cx) => this.quietly(["herdr", "settings", `--auto-start=${!on}`], cx))
-      .child(div().flex_1().child("Start new worktrees by themselves"))
-      .child(div().text_color(on ? t.foreground : t.muted).child(on ? "On" : "Off"));
   }
 
   small(id, label, t, action) {
