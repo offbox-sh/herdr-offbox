@@ -17,7 +17,11 @@ herdr plugin install offbox-sh/herdr-offbox
 offbox herdr setup
 ```
 
-`offbox herdr setup` adds the menu's key and the sidebar row to Herdr's `config.toml`, after showing you what it adds. With the Herdr desktop app, it also adds the bar in [`desktop/offbox`](desktop/offbox).
+`offbox herdr setup` adds the menu's key and the sidebar row to Herdr's `config.toml`, after showing you what it adds.
+
+### Desktop app
+
+`offbox herdr setup` also adds an **Offbox** button beside the tabs. It opens a panel with the machine of the terminal you are in: open the app, logs, a shell, start, sleep, and your other worktrees. The key and the sidebar row above are for Herdr in the terminal. The files are in [`desktop/offbox`](desktop/offbox).
 
 Worktrees start by themselves only in repositories that have an `offbox.yaml`. [Set one up](https://offbox.sh/docs/setup).
 
