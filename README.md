@@ -2,7 +2,7 @@
 
 A cloud machine for every [Herdr](https://herdr.dev) worktree, with [Offbox](https://offbox.sh). Your coding agent stays local.
 
-- **A new worktree starts by itself.** Its machine and dev server start in the background.
+- **Your agent starts the machine** when it needs one. A worktree that needs none gets none.
 - **localhost follows you.** Go to another worktree and `http://localhost:3000` is that worktree's app.
 - **The sidebar shows each machine:** `● :3000`, `● ready`, `… starting`, `☾ asleep`, `✗ failed`.
 - **A menu on `prefix+m`:** open the app, its logs, a shell, a share link, start, sleep.
@@ -23,11 +23,11 @@ offbox herdr setup
 
 `offbox herdr setup` also adds an **Offbox** button beside the tabs. It opens a panel with the machine of the terminal you are in: open the app, logs, a shell, start and sleep. Below it are all your machines, by worktree, with the agents that work there. The key and the sidebar row above are for Herdr in the terminal. The files are in [`desktop/offbox`](desktop/offbox).
 
-Worktrees start by themselves only in repositories that have an `offbox.yaml`. [Set one up](https://offbox.sh/docs/setup).
+A repository needs an `offbox.yaml`. [Set one up](https://offbox.sh/docs/setup).
 
 ## Good to know
 
-- Machines use your Offbox plan. To start them yourself instead: `offbox herdr settings --auto-start=false`.
+- Machines use your Offbox plan while they run. They sleep when idle.
 - Removing a worktree keeps its machine, since it can hold work you did not push. `prefix+m`, then `c`, removes such machines after asking.
 - The plugin has no API key and stores nothing. It runs the `offbox` command, which uses your sign-in.
 
