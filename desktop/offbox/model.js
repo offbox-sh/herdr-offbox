@@ -38,10 +38,12 @@ export function others(list, status, shown) {
     const s = status[place.dir];
     if (!s?.root || !s.state || seen.has(s.root)) continue;
     seen.add(s.root);
-    out.push({ ...place, name: baseName(s.root), state: s.state, note: s.port ? `:${s.port}` : s.state });
+    out.push({ ...place, name: baseName(s.root), state: s.state, note: s.state === "ready" && s.port ? `:${s.port}` : s.state });
   }
   return out;
 }
+
+const soFar = (s) => (s.minutes ? `${s.minutes} min so far. ` : "");
 
 /** What to say of a worktree, and the one thing to do next. */
 export function summary(s, problem) {
@@ -55,7 +57,9 @@ export function summary(s, problem) {
     case "on":
       return { title: "Machine is on", text: "Its dev server is not running.", action: "start", button: "Start" };
     case "starting":
-      return { title: "Starting…", text: "A first start also installs the project, which can take a few minutes." };
+      return s.step === "app"
+        ? { title: "Starting the app…", text: `Its machine is ready. ${soFar(s)}Logs shows what the dev server is doing.` }
+        : { title: "Starting the machine…", text: `${soFar(s)}A first start also installs the project.` };
     case "asleep":
       return { title: "Asleep", text: "It wakes with its programs still running.", action: "start", button: "Wake" };
     case "stopped":

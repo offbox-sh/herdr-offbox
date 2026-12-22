@@ -6,6 +6,9 @@ import { folderOf, places } from "./model.js";
 const ASK_TIMEOUT_MS = 30000;
 
 export const known = { status: {}, settings: null, problem: null };
+// The folder localhost was last pointed at; null points it again. The button
+// watches it, and a start from either copy resets it.
+export const follow = { dir: null };
 const last = {}; // by space, the folder of the terminal last focused there
 let asking = 0; // when the running question gives up; a closed copy's never ends
 let again = false; // something changed while it ran

@@ -9,7 +9,7 @@ import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { appHome, checking, layout, machines, nextCommand, notify, openOverlay, props, readTextFile, run, setShared, settings, shared, spaces, theme, window, writeTextFile } from "herdr";
 import { PANEL, arrange, baseName, find, isDocked, isNew, others, summary } from "./model.js";
-import { around, here, known, look, offbox, refresh } from "./machines.js";
+import { around, follow, here, known, look, offbox, refresh } from "./machines.js";
 
 const REFRESH_MS = 15000;
 const WATCH_MS = 1000;
@@ -25,7 +25,6 @@ export default class Offbox extends View {
   init(_props, cx) {
     this.role = props()?.role;
     this.seen = null; // space ids; null until the layout is there
-    this.followed = null;
     if (checking() || this.role === "panel") return;
     // The rest is for the one copy that is always there.
     cx.timer.every(REFRESH_MS, (cx) => this.refresh(cx));
@@ -50,8 +49,8 @@ export default class Offbox extends View {
     this.seen = new Set(list.map((s) => s.id));
     for (const s of fresh) this.start(s.folder, true, cx);
     const dir = here();
-    if (!dir || dir === this.followed) return;
-    this.followed = dir;
+    if (!dir || dir === follow.dir) return;
+    follow.dir = dir;
     cx.spawn(async () => {
       try {
         await offbox(["herdr", "follow", dir]);
@@ -93,7 +92,7 @@ export default class Offbox extends View {
       } catch (e) {
         notify({ title: `Offbox could not start ${baseName(dir)}`, body: String(e?.message ?? e), level: "error" });
       }
-      this.followed = null; // served only now: watch follows it again
+      follow.dir = null; // served only now: watch follows it again
       await refresh();
     });
     cx.timer.after(WATCH_MS, (cx) => this.refresh(cx)); // shows "starting"
