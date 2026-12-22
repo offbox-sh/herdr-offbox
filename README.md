@@ -1,5 +1,7 @@
 # Offbox for Herdr
 
+![The Offbox panel in Herdr: machines by worktree, with the agents that use them](preview.png)
+
 A cloud machine for every [Herdr](https://herdr.dev) worktree, with [Offbox](https://offbox.sh). Your coding agent stays local.
 
 - **Your agent starts the machine** when it needs one. A worktree that needs none gets none.
@@ -21,7 +23,7 @@ offbox herdr setup
 
 ### Desktop app
 
-`offbox herdr setup` also adds an **Offbox** button beside the tabs. It opens a panel with the machine of the terminal you are in: open the app, logs, a shell, start and sleep. Below it are all your machines, by worktree, with the agents that work there. The key and the sidebar row above are for Herdr in the terminal. The files are in [`desktop/offbox`](desktop/offbox).
+`offbox herdr setup` also adds an **Offbox** button beside the tabs. It opens a panel with the machine of the terminal you are in: open the app, logs, a shell, start and sleep. Below it are all your machines, by worktree, with the agents that work there. The key and the sidebar row above are for Herdr in the terminal. The files are in [`mods/offbox`](mods/offbox), and [`RECIPE.md`](RECIPE.md) says how it is built.
 
 A repository needs an `offbox.yaml`. [Set one up](https://offbox.sh/docs/setup).
 
@@ -50,6 +52,6 @@ Then delete the lines `offbox herdr setup` added to `config.toml` and, for the d
 
 ## Where these files come from
 
-`herdr-plugin.toml` and `desktop/` are written by the latest `offbox` release. A workflow here checks daily, so changes made to them in this repository are overwritten. Found a problem? [Open an issue](https://github.com/offbox-sh/herdr-offbox/issues).
+`herdr-plugin.toml` and `mods/` are written by the latest `offbox` release. A workflow here checks daily, so changes made to them in this repository are overwritten. Found a problem? [Open an issue](https://github.com/offbox-sh/herdr-offbox/issues).
 
 [MIT](LICENSE)

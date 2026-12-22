@@ -41,9 +41,12 @@ jobs:
           # An offbox without this command prints its help and succeeds.
           test -s "$files/herdr-plugin.toml"
           test -s "$files/desktop/offbox/main.js"
-          rm -rf desktop herdr-plugin.toml
-          cp -R "$files/." .
-          git add -A desktop herdr-plugin.toml
+          # Herdr's gallery wants a mod at mods/<name>.
+          rm -rf mods herdr-plugin.toml
+          mkdir mods
+          cp "$files/herdr-plugin.toml" .
+          cp -R "$files/desktop/offbox" mods/offbox
+          git add -A mods herdr-plugin.toml
           if git diff --cached --quiet; then
             echo "The plugin is current."
             exit 0
